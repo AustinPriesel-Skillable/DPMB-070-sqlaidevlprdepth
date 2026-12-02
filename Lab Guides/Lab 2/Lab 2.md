@@ -1,16 +1,4 @@
----
-lab:
-  title: 'Lab 2: Developing a Knowledge-Augmented Medical Library Research Assistant with RAG and Azure SQL Database'
-  description: In this lab, you take on the role of building a Medical Research Assistant that helps users explore trusted medical research more efficiently. Instead of manually browsing through multiple documents, users can ask questions in natural language and receive clear, research-backed answers. By integrating database storage, intelligent search, and AI capabilities, you create a secure solution that ensures responses are grounded only in verified medical research data.
-  duration: 146 minutes
-  level: 400
-  islab: true
-  primarytopics:
-    - Azure
-    - Azure SQL Database
----
-
-# Lab 2: Developing a Knowledge-Augmented Medical Library Research Assistant with RAG and Azure SQL Database
+# Lab 2: Building a Medical Research Assistant RAG Chat Application with Azure SQL Database
 
 In this lab, you take on the role of building a Medical Research
 Assistant that helps users explore trusted medical research more
@@ -20,7 +8,7 @@ research-backed answers. By integrating database storage, intelligent
 search, and AI capabilities, you create a secure solution that ensures
 responses are grounded only in verified medical research data.
 
-**Objectives:**
+## Objectives
 
 By completing this lab, you will be able to:
 
@@ -33,96 +21,103 @@ By completing this lab, you will be able to:
 
 - Configure vector and hybrid search for intelligent data retrieval
 
-- Implement a Retrieval-Augmented Generation (RAG) architecture
+- Implement a Retrieval-Augmented Generation (RAG) architecture using a
+  Foundry IQ knowledge base built on Azure AI Search
 
-- Build and test an AI-powered chat agent
+- Build and test an AI-powered chat agent in Microsoft Foundry
+
+- Preview and publish the agent for use in applications, Teams and
+  Microsoft 365 Copilot
 
 - Ensure responses are grounded strictly in trusted enterprise data
 
-## Exercise 1: Create SQL Database Server 
+## Exercise 1: Create SQL Database Server
 
-1.  Open a browser and go to +++https://portal.azure.com+++ and sign in with
-    your Azure subscription account.
-	
-	Username: +++@lab.CloudPortalCredential(User1).Username+++
-	
-	TAP: +++@lab.CloudPortalCredential(User1).AccessToken+++
+1.  Open a browser and go to +++https://portal.azure.com+++ and sign in
+    with your Azure subscription account.
+
+    Username: +++@lab.CloudPortalCredential(User1).Username+++
+
+    TAP: +++@lab.CloudPortalCredential(User1).AccessToken+++
 
 2.  Search for +++Azure SQL+++ and select it.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image1.png)
+    ![](./media/image1.png)
 
-3.  Expand **Azure SQL Database-\> SQL logical servers** from the left menu and select **Create.**
+3.  Expand **Azure SQL Database** -> **SQL logical servers** from the left
+    menu and select **Create.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image2.png)
+    ![](./media/image2.png)
 
 4.  Enter the values below and click on **Next: Networking**
 
     - Subscription: **@lab.CloudSubscription.Name**
 
-    - Resource Group: **@lab.CloudResourceGroup(ResourceGroup1).Name**
+    - Resource Group: **ResourceGroup1**
 
     - Server Name: +++azdbsqlserver@lab.labinstance.id+++
 
-    - Region: **@lab.CloudResourceGroup(ResourceGroup1).Location**
+    - Region: **Japan East**
 
-    - Authentication method: Use SQL authentication
+    - Authentication method: **Use SQL authentication**
 
     - Server admin login: +++sqladmin+++
 
     - Password: +++Pa55w0rd12345!+++
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image3.png)
+    ![](./media/image3.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image4.png)
+    ![](./media/image4.png)
 
 5.  Toggle **Yes** to Allow Azure services and resources to access this
     server, and then click on **Next: Security.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image5.png)
+    ![](./media/image5.png)
 
 6.  Click on the **Configure identities** link under the Identity
     section.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image6.png)
+    ![](./media/image6.png)
 
-7.  Select **Status On** and click on Apply.
+7.  Select **Status On** and click on **Apply**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image7.png)
+    ![](./media/image7.png)
 
-8.  Click on **Review +create.**
+8.  Click on **Review + create.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image8.png)
+    ![](./media/image8.png)
 
 9.  Review the details and click on **Create.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image9.png)
+    ![](./media/image9.png)
 
-10. Wait for the deployment to be completed, and then click on **Go to resource.**
+10. Wait for the deployment to be completed, and then click on **Go to
+    resource.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image10.png)
+    ![](./media/image10.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image11.png)
+    ![](./media/image11.png)
 
-11. Click on Networking from the left navigation under security, click on Add your
-    client and then click on save.
+11. Click on **Networking** from the left navigation under **Security**, click
+    on **Add your client** and then click on **Save**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image12.png)
+    ![](./media/image12.png)
 
-12. Click on Overview and copy the **server name** to **Notepad** to use
+12. Click on **Overview** and copy the **server name** to **Notepad** to use
     in the next task.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image13.png)
+    ![](./media/image13.png)
 
 ## Exercise 2: Create an Azure SQL Database
 
-1.  Enter +++Azure SQL+++ in the search bar and select **Azure SQL database.**
+1.  Enter +++Azure SQL+++ in the search bar and select **Azure SQL
+    database.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image14.png)
+    ![](./media/image14.png)
 
-2.  Select **Create -\> SQL database.**
+2.  Select **Create** -> **SQL database.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image15.png)
+    ![](./media/image15.png)
 
 3.  Select below values:
 
@@ -130,120 +125,123 @@ By completing this lab, you will be able to:
 
     - Server: **azdbsqlserver@lab.labinstance.id**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image16.png)
+    ![](./media/image16.png)
 
-4. Keep the default values and then click on Next: Networking.
+4.  Keep the default values and then click on **Next: Networking**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image17.png)
+    ![](./media/image17.png)
 
-5. Enable Add current client IP address and then click **Review+create.**
+5.  Enable **Add current client IP address** and then click
+    **Review + create.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image18.png)
+    ![](./media/image18.png)
 
-6. Review the details and click on Create.
+6.  Review the details and click on **Create**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image19.png)
+    ![](./media/image19.png)
 
-7. Wait for the deployment and click on **Go to resource.**
+7.  Wait for the deployment and click on **Go to resource.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image20.png)
+    ![](./media/image20.png)
 
-## Exercise 3: Create a database via SSMS and upload csv file.
+## Exercise 3: Create a database via SSMS and upload csv file
 
-1.  Double-click on SSMS from task bar and select **Sign in with Microsoft**
+1.  Double-click on SSMS from task bar and select **Sign in with
+    Microsoft**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image21.png)
+    ![](./media/image21.png)
 
-2.  Select Work or School account and click **Continue**.
+2.  Select **Work or School account** and click **Continue**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image22.png)
+    ![](./media/image22.png)
 
 3.  Sign in with your assigned cloud slice account.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image23.png)
+    ![](./media/image23.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image24.png)
+    ![](./media/image24.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image25.png)
+    ![](./media/image25.png)
 
 4.  Enter below details and click **Continue**:
 
     - Server name: **The Server name you copied previously**
 
-    - Authentication : **SQL Server Authentication**
+    - Authentication: **SQL Server Authentication**
 
-    - Username : +++sqladmin+++
+    - Username: +++sqladmin+++
 
-    - Password : +++Pa55w0rd12345!+++
+    - Password: +++Pa55w0rd12345!+++
 
     - Select **Trust Server certificate** checkbox
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image26.png)
+    ![](./media/image26.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image27.png)
+    ![](./media/image27.png)
 
-5.  Select the Copilot icon in the top right, Prompt Copilot to create a database:
+5.  Select the Copilot icon in the top right, Prompt Copilot to create a
+    database:
 
-	+++@workspace, create a SQL Server database names COntosoMedicalResearch with default settings+++
+    +++@workspace, create a SQL Server database named ContosoMedicalResearch with default settings+++
 
     >[!Note] Write any prompt and send it, it will ask you to sign in first.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image28.png)
+    ![](./media/image28.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image29.png)
+    ![](./media/image29.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image30.png)
+    ![](./media/image30.png)
 
-9.  Right-click **DB → Tasks → Import Flat File** as shown in the image
+6.  Right-click **DB** → **Tasks** → **Import Flat File** as shown in the image
     below.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image31.png)
+    ![](./media/image31.png)
 
-10.  Click Next on Import flat file page,
+7.  Click **Next** on Import flat file page.
 
-     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image32.png)
+    ![](./media/image32.png)
 
-11.  Browse the file library_books.csv form C:\Labfiles folder, enter the
+8.  Browse the file **library_books.csv** from **C:\\Labfiles** folder, enter the
     table name as +++MedicalResearch+++ and click **Next**.
 
-     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image33.png)
+    ![](./media/image33.png)
 
-11. Preview the data and click Next.
+9.  Preview the data and click **Next**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image34.png)
+    ![](./media/image34.png)
 
-12. Click Next on Modify column.
+10. Click **Next** on Modify column.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image35.png)
+    ![](./media/image35.png)
 
-13. On the summary page, click Finish.
+11. On the summary page, click **Finish**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image36.png)
+    ![](./media/image36.png)
 
-14. Once the operation completed, close the window.
+12. Once the operation completed, close the window.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image37.png)
+    ![](./media/image37.png)
 
-15. Run below queries to verify the data in the table.
+13. Run below queries to verify the data in the table.
 
     ```
     SELECT COUNT(*) FROM dbo.MedicalResearch;
     SELECT TOP 5 Title, Category FROM dbo.MedicalResearch;
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image38.png)
+    ![](./media/image38.png)
 
 ## Exercise 4: Create Azure OpenAI service and deploy chat and embedding models
 
->[NOTE]: You can use the same text-embedding-ada-002 model that you have created in Lab 1. If you haven't deployed the text-embedding model in Lab 1, you can execute the steps below. Otherwise, you can jump directly to Step 14 to deploy the gpt-5.2 model.
+>[!Note] You can use the same text-embedding-ada-002 model that you have created in Lab 1. If you haven't deployed the text-embedding model in Lab 1, you can execute the steps below. Otherwise, you can jump directly to Step 14 to deploy the gpt-5.5 model.
 
 1.  Switch back to Azure and search for +++Azure OpenAI+++ and select it.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image39.png)
+    ![](./media/image39.png)
 
-2.  Click on Create-\> Azure OpenAI.
+2.  Click on **Create** -> **Azure OpenAI**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image40.png)
+    ![](./media/image40.png)
 
 3.  Enter below and click **Next**.
 
@@ -257,107 +255,120 @@ By completing this lab, you will be able to:
 
     - Pricing tier: **Standard S0**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image41.png)
+    ![](./media/image41.png)
 
-4.  Keep the default value and click Next.
+4.  Keep the default value and click **Next**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image42.png)
+    ![](./media/image42.png)
 
-5.  Keep the default tag and click Next.
+5.  Keep the default tag and click **Next**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image43.png)
+    ![](./media/image43.png)
 
-6.  Review the details and click Create.
+6.  Review the details and click **Create**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image44.png)
+    ![](./media/image44.png)
 
-7.  Wait for the deployment to be successful and click on **Go to resource.**
+7.  Wait for the deployment to be successful and click on **Go to
+    resource.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image45.png)
+    ![](./media/image45.png)
 
-8.  Expand Resource management-\> keys and endpoints from the left
+8.  Expand **Resource management** -> **Keys and Endpoint** from the left
     navigation menu and copy the endpoint and key value to a notepad to
     use in the next tasks.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image46.png)
+    ![](./media/image46.png)
 
 9.  Click on **Overview** and select **Go to Foundry portal.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image47.png)
+    ![](./media/image47.png)
 
-10. Disable the **New Foundry** view by selecting the toggle on the top of the web page.
-   
-12. Click on Deployments under Shared resource from the left navigation
-    menu. Select Deploy model-\> Deploy base model.
+10. Navigate to **Models** section from the left menu.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image48.png)
+    ![](./media/image48.png)
 
-13. Search for +++text-embedding+++, select **text-embedding-ada-002** model
-    and click Confirm.
+11. Expand the **Deploy** dropdown and choose **Deploy a base model.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image109.png)
+    ![](./media/image49.png)
 
-14. Keep the default values and click **Deploy**.
+12. Search for +++text-embedding+++, select **text-embedding-ada-002**
+    model.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image110.png)
+    ![](./media/image50.png)
 
-16. Click on Deployments from the left navigation menu, select **Deploy
-    model-\> Deploy base model.**
+13. **Deploy** the model with the **default settings**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image113.png)
+    ![](./media/image51.png)
 
-17. Search for +++gpt-5.2+++ models and select the **gpt-5.2** model, and
-    select **Deploy**.
+    ![](./media/image52.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image54.png)
+14. Go back and select **Deploy base model.**
+
+    ![](./media/image53.png)
+
+15. Search for +++gpt-5.5+++ model and select the **gpt-5.5** model from
+    the search result.
+
+    ![](./media/image54.png)
+
+16. Select **Custom Deploy** option to proceed.
+
+    ![](./media/image55.png)
+
+17. Change the deployment name to +++gpt-5.5-lab2+++ and click on
+    **Deploy.**
+
+    ![](./media/image56.png)
+
+    ![](./media/image57.png)
 
 ## Exercise 5: Create Azure AI Search Service
 
 1.  Switch back to the Azure portal tab. Enter +++AI search+++ in the
-    search bar and select AI Search.
+    search bar and select **Foundry IQ (Azure AI Search).**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image58.png)
+    ![](./media/image58.png)
 
-1.  Click on Create.
+2.  Click on **Create**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image59.png)
+    ![](./media/image59.png)
 
-2.  Enter the details below and click **Review + Create**
+3.  Enter the details below and click **Review + Create**
 
-    - Resource Group: **@lab.CloudResourceGroup(ResourceGroup1).Name**
+    - Resource Group: **ResourceGroup1**
 
     - Name: +++azsearchrag@lab.labinstance.id+++
 
     - Region: Select **Central US**
 
-    - Pricing tier: **Standard**.
+    - Pricing tier: **Standard**
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image60.png)
+    ![](./media/image60.png)
 
-1.  Review the details and click on Create.
+4.  Review the details and click on **Create**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image61.png)
+    ![](./media/image61.png)
 
-2.  Wait for the deployment to complete and click on **Go to resource**.
+5.  Wait for the deployment to complete and click on **Go to resource**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image62.png)
+    ![](./media/image62.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image63.png)
+    ![](./media/image63.png)
 
 ## Exercise 6: Create Search Index
 
-1.  Switch back to the AI Service tab and click on **Import data**
+1.  On the Overview page, select **Import data.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image117.png)
+    ![](./media/image64.png)
 
 2.  Select the **Azure SQL Database** tile.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image65.png)
+    ![](./media/image65.png)
 
 3.  Select the **RAG** scenario.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image66.png)
+    ![](./media/image66.png)
 
 4.  Enter below details and click **Next**.
 
@@ -371,47 +382,48 @@ By completing this lab, you will be able to:
 
     - Table or View: **Table**
 
-    - Schema : **dbo**
+    - Schema: **dbo**
 
     - Table name: **MedicalResearch**
 
     - SQL server authentication password: +++Pa55w0rd12345!+++
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image67.png)
+    ![](./media/image67.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image68.png)
+    ![](./media/image68.png)
 
-5.  In Vectorise your text, enter the details below and click Next.
+5.  In **Vectorize your text**, enter the details below and click
+    **Next**.
 
-    - Column to vectorise: **Summary**
+    - Column to vectorize: **Summary**
 
-    - Kind: Azure OpenAI
+    - Kind: **Foundry resource (Microsoft Foundry/Azure OpenAI)**
 
     - Subscription: **@lab.CloudSubscription.Name**
-  
+
     - Microsoft Foundry Service/project: Select the **User1-** project
 
-    - Azure OpenAI Service: **azsqlaoai@lab.labinstance.id-lab2**
+    - Azure OpenAI Service: **azsqlaoai@lab.labinstance.id**
 
-    - Model deployment : text-embedding-ada-002
+    - Model deployment: **text-embedding-ada-002**
 
-    - Authentication type : API key
+    - Authentication type: **API key**
 
     - Acknowledge the service
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image118.png)
+    ![](./media/image69.png)
 
-6.  Keep all default values and click Next.
+6.  Keep all default values and click **Next**.
 
-	![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image71.png)
+    ![](./media/image70.png)
 
-7.  Review the details and click Create.
+7.  Review the details and click **Create**.
 
-	![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image119.png)
+    ![](./media/image71.png)
 
 8.  Click **Go to Search Explorer**.
 
-	![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image73.png)
+    ![](./media/image72.png)
 
 9.  Enter the prompts, check vectors and embeddings and verify vectors
     and score differences.
@@ -422,109 +434,102 @@ By completing this lab, you will be able to:
 
     +++AI diagnostics in cardiology+++
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image74.png)
+    ![](./media/image73.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image75.png)
+    ![](./media/image74.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image76.png)
+    ![](./media/image75.png)
 
 ## Exercise 7: Build RAG in Azure AI Foundry
 
-1.  Open a new tab and go to +++https://ai.azure.com+++ and sign in with
-    your Azure subscription account.
+1.  Switch to the **Microsoft Foundry** tab you used in **Exercise 4.**
+    If it's closed, go to +++https://ai.azure.com+++ and sign in with your
+    Azure subscription account.
 
-2.  Toggle the Microsoft Foundry switch to change to the new Microsoft Foundry UI.
+2.  Select **Knowledge** from the left navigation menu.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image114.png)
+    ![](./media/image76.png)
 
-3.  **Click on the drop-down and select Create a new project.**
+3.  Select your AI Search service and API key, then click on **Connect**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image78.png)
+    ![](./media/image77.png)
 
-4.  Expand Advanced options.
+4.  Click on **Create a Knowledge base**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image79.png)
+    ![](./media/image78.png)
 
-5.  Enter the details below and click Create.
+5.  Enter the below details:
 
-    - Project Name: +++Foundryproj-@lab.labinstance.id-lab2+++
+    - **Name**: knowledgebase1 is already entered.
 
-    - Region: **East US 2**
+    - **Description**: leave it blank.
 
-    - Resource group: Resourcegroup1
+    - **Chat completions model**: select **gpt-5.5-lab2**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image80.png)
+    - **Retrieval reasoning effort**: change it to **Low**.
 
-6.  From the top navigation menu, select **Discover.**
+        - At **Minimal**, the knowledge base mostly skips the model when
+          planning searches, which defeats the point of choosing one.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image81.png)
+        - If you hit token limits later, set it back to **Minimal**.
 
-7.  Click on **Models** from left navigation menu, search for
-    +++gpt-5.2+++ and select it.
+    - **Retrieval instructions**: leave it blank.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image82.png)
+    ![](./media/image79.png)
 
-8.  Select **Deploy -\> Custom settings**, **Deploy**.
+6.  Under **Knowledge sources (Foundry IQ)**, click **Add sources** →
+    **Azure AI Search Index**. In **Select search index**, choose the
+    **rag-…** index created in Exercise 6, enter a short description as
+    +++Medical research papers and books from the ContosoMedicalResearch database+++, and click **Create**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image83.png)
+    ![](./media/image80.png)
 
-9.  Click on **Knowledge** from the left navigation menu.
+    ![](./media/image81.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image84.png)
+7.  Leave **Encryption settings** empty and click **Save knowledge
+    base**.
 
-10. Select your AI Search service and API key, then click on Connect.
+    ![](./media/image82.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image85.png)
+8.  Click on **Save** now.
 
-11. Click on **Create a Knowledge base**.
+    ![](./media/image83.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image86.png)
+    ![](./media/image84.png)
 
-12. Select the Azure AI Search Index and then click Connect.
+9.  Click on **Agents** from the left navigation menu.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image87.png)
+    ![](./media/image85.png)
 
-13. Enter +++knowledgebase1+++ for your knowledge base, select your
-    **search index** from the drop-down and **create**.
+10. Click on **New agent** and then choose **Build an agent** option.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image88.png)
+    ![](./media/image86.png)
 
-14. Select the **model** drop-down and browse more models.
+11. Enter the agent name +++Lab2-@lab.labinstance.id+++, keep
+    **Interaction mode** set to **Text**, leave **Use the Microsoft
+    Copilot harness** unchecked, and click **Create agent and open
+    playground.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image89.png)
+    ![](./media/image87.png)
 
-15. Select the gpt-5.2 model, and then **Save
-    knowledge base.**
+12. On the Playground, select **gpt-5.5-lab2** from the **Model**
+    drop-down at the top.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image90.png)
+    >[!Note] Don't select gpt-5.5 (the instant model). It can fail with a "deployment_disabled… Instant inference quota" error.
 
-16. Click on Save now.
+    ![](./media/image88.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image91.png)
+13. Scroll down, expand **Knowledge** -> **Add** and select **Connect to
+    Foundry IQ**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image92.png)
+    ![](./media/image89.png)
 
-17. Click on **Agents** from the left navigation menu,
+14. Select your **knowledge base** (**knowledgebase1**) and click on
+    **Connect**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image93.png)
+    ![](./media/image90.png)
 
-18. Click on Create agent.
-
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image94.png)
-
-19. Enter the agent name +++Lab2-@lab.labinstance.id+++ and click Create.
-
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image95.png)
-
-20. On Playground, expand Knowledge-\> Add and select Connect to Foundry IQ.
-
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image96.png)
-
-21. Select your knowledge base and click on Connect.
-
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image97.png)
-
-22. Enter the text in the **Instructions** text box and click on
+15. Enter the text in the **Instructions** text box and click on
     **Save**
 
     ```
@@ -548,54 +553,64 @@ By completing this lab, you will be able to:
     - End with a "Sources" list using titles or ids from the tool output.
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image98.png)
+    ![](./media/image91.png)
 
-23. Expand Tools and select Add.
+16. Expand **Tools** and select **Add Tools**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image99.png)
+    ![](./media/image92.png)
 
-24.  Select Azure AI Search and click on **Add** tool and select **Browse more tools** from the drop-down.
+17. Select **Azure AI Search** and click on **Add** tool and select
+    **Browse more tools** from the drop-down.
 
-     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image115.png)
+    ![](./media/image93.png)
 
-25.  Select the Azure search connection and index, and then click on Add.
+18. Select the **Azure search connection** and **index**, and then click
+    on **Add**.
 
-     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image101.png)
+    ![](./media/image94.png)
 
-26.  Select your Azure Search tool and click on Save.
+    ![](./media/image95.png)
 
-     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image102.png)
+19. Under **Tools**, remove **Web search** (and **Azure AI search**, if
+    listed) by selecting **⋮** → **Remove**. Click on **Save**.
 
-27. Enter the prompts below and check the response
+    ![](./media/image96.png)
+
+20. Enter the prompts below and check the response.
 
     Ask:
 
-    `What are recent advancements in cancer treatment?`
-
-    `List books and their authors related to AI in radiology diagnostics`
-
-    >[!Alert] If there is any issues of with token limitations, please walk through the remaining steps with out submitting any prompts.
-
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image103.png)
-
-13. Approve the tool in the chat window.
-
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image104.png)
-
-14. The response is generated from the knowledge base. Preview the agent
-    by clicking on Preview -\> Preview agent.
-
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image105.png)
-
-15. Enter the prompt:
+    +++What are recent advancements in cancer treatment?+++
 
     +++List books and their authors related to AI in radiology diagnostics+++
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image106.png)
+    ![](./media/image97.png)
 
-16. Switch back to the Foundry agent tab and click on **Publish**. Agents are exposed through the Publish option, which generates API endpoints for integration with applications, Teams, or external services. Once published, the agent becomes accessible through the provided REST endpoint and can be consumed securely in enterprise applications.
+    ![](./media/image98.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image116.png)
+    ![](./media/image99.png)
+
+21. The response is generated from the knowledge base. Preview the agent
+    by clicking on **Publish** -> **Preview web app**.
+
+    ![](./media/image100.png)
+
+22. Enter the prompt:
+
+    +++List books and their authors related to AI in radiology diagnostics+++
+
+    ![](./media/image101.png)
+
+23. Switch back to the Foundry agent tab and click on **Publish with the
+    latest version**. Agents are exposed through the Publish option,
+    which generates API endpoints for integration with applications,
+    Teams, or external services. Once published, the agent becomes
+    accessible through the provided REST endpoint and can be consumed
+    securely in enterprise applications.
+
+    ![](./media/image102.png)
+
+    ![](./media/image103.png)
 
 ## Conclusion
 
