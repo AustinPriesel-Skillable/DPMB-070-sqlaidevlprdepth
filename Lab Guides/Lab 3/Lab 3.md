@@ -1,323 +1,325 @@
----
-lab:
-  title: 'Lab 3: Building and Securing a Safe Clinical Report Search API'
-  description: In this lab, participants step into a real-world healthcare scenario where a hospital needs a secure and intelligent way to search clinical discharge summaries using natural language. Using Microsoft SQL Server 2025, SQL Server Management Studio Copilot, Azure OpenAI Service, and Data API Builder, learners will build a secure semantic search API that enables staff to retrieve relevant clinical reports while ensuring patient data privacy through masking, RBAC, and managed identity. This hands-on experience demonstrates how modern AI capabilities can be integrated directly into SQL Server to create enterprise-ready, secure healthcare solutions.
-  duration: 152 minutes
-  level: 500
-  islab: true
-  primarytopics:
-    - Azure
-    - Azure OpenAI Service
-    - SQL Server
----
-
-# **Lab 3: Building and Securing a Safe Clinical Report Search API** 
+# Lab 3: Building and Securing a Safe Clinical Report Search API
 
 In this lab, participants step into a real-world healthcare scenario
 where a hospital needs a secure and intelligent way to search clinical
 discharge summaries using natural language. Using Microsoft SQL Server
-2025, SQL Server Management Studio Copilot, Azure OpenAI Service, and
-Data API Builder, learners will build a secure semantic search API that
-enables staff to retrieve relevant clinical reports while ensuring
-patient data privacy through masking, RBAC, and managed identity. This
-hands-on experience demonstrates how modern AI capabilities can be
-integrated directly into SQL Server to create enterprise-ready, secure
-healthcare solutions.
+2025, an embedding model in Microsoft Foundry, and SQL Server Management
+Studio Copilot, learners build a semantic search solution inside the
+database that lets staff find relevant clinical reports by meaning
+rather than keywords, while protecting patient data with dynamic data
+masking and role-based access control. This hands-on experience shows
+how modern AI capabilities can be integrated directly into SQL Server to
+build secure healthcare solutions.
 
-**Objectives:**
+## Objectives
 
 By the end of this lab, participants will be able to:
 
-- Enable AI and vector search in Microsoft SQL Server 2025
+- Enable AI and vector features in Microsoft SQL Server 2025
 
-- Generate embeddings using Azure OpenAI Service
+- Load clinical reports from Azure Blob Storage into SQL Server
 
-- Implement semantic search with vector indexing
+- Connect SQL Server to an embedding model in Microsoft Foundry and
+  generate embeddings
 
-- Secure clinical data using masking, RBAC, and Managed Identity
+- Implement semantic search and compare exact and approximate (DiskANN)
+  vector search
 
-- Expose search functionality as a REST API using Data API Builder
+- Protect patient data using dynamic data masking and role-based access
+  control
 
-- Accelerate development with SQL Server Management Studio Copilot
+- Build a semantic search stored procedure with SQL Server Management
+  Studio Copilot
 
 ## Exercise 1: Provision SQL Server on Azure VM
 
-1.  Open browser enter +++https://portal.azure.com+++ and sign in with your
-    Azure subscription account. Enter +++Azure SQL+++ in the search bar
-    and select it.
+1.  Open browser enter +++https://portal.azure.com+++ and sign in with
+    your Azure subscription account. Enter +++Azure SQL+++ in the search
+    bar and select it.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image1.png)
+    ![](./media/image1.png)
 
-2.  Expand SQL Server from the left pane and select **SQL Server on Azure VMs** option.
+2.  Expand **SQL Server** from the left pane and select **SQL Server on
+    Azure VMs** option.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image76.png)
+    ![](./media/image2.png)
 
-4.  Click on **Create.**
+3.  Click on **Create.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image77.png)
+    ![](./media/image3.png)
 
-5.  In the **Select an image offer** box, choose a SQL Server image
+4.  In the **Select an image offer** box, choose a SQL Server image
     (such as **Free SQL Server License: SQL Server 2025 Enterprise
-    Developer on Windows Server 2025**). Select **Create SQL virtual machine**.
+    Developer on Windows Server 2025**). Select **Create SQL virtual
+    machine**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image78.png)
+    ![](./media/image4.png)
 
-6.  On the **Basics** tab, provide the following information and then
+5.  On the **Basics** tab, provide the following information and then
     click **Next: Disk**
 
-    - Subscription : @lab.CloudSubscription.Name
+    - **Subscription**: **@lab.CloudSubscription.Name**
 
-    - In the **Resource group** - @lab.CloudResourceGroup(ZAVA-Connect-RG).Name
+    - **Resource group**: **ZAVA-Connect-RG**
 
-    - **Virtual machine Name**- +++azuresqlvm@lab.LabInstance.Id+++
+    - **Virtual machine Name**: +++azuresqlvm@lab.LabInstance.Id+++
 
-    - **Region** - @lab.CloudResourceGroup(ZAVA-Connect-RG).Location
+    - **Region**: **Canada Central**
 
     - **Availability options** – *Availability zone*.
 
         1.  **Zone options** – Self-selected zone
 
-        2.  **Availability zone** -Zone 1
+        2.  **Availability zone** - Zone 1
 
-    - In the **Image** list, select **Free SQL Server License: SQL Server
-    2025 Enterprise Developer on Windows Server 2025** if it's not already
-    selected.
+    - In the **Image** list, select **Free SQL Server License: SQL
+      Server 2025 Enterprise Developer on Windows Server 2025** if it's
+      not already selected.
 
-    - Select **See all sizes** for the **Size** of the virtual machine and
-    search for the +++E4ds_v5+++ offering.
+    - Select **See all sizes** for the **Size** of the virtual machine
+      and search for the +++E4ds_v7+++ offering.
 
-	>[!Note] This is one of the minimum recommended VM sizes for SQL Server on Azure VMs. be sure to clean up
-    your resources once you're done with them to prevent any unexpected charges.
+        >[!Note] This is one of the minimum recommended VM sizes for SQL Server on Azure VMs. Be sure to clean up your resources once you're done with them to prevent any unexpected charges.
 
-    Enter admin details as below:
+    - Enter admin details as below:
 
-    - Username : +++sqlvmuser+++
-    - Password: +++AZvmsql12345+++
+        - Username: +++sqlvmuser+++
+
+        - Password: +++AZvmsql12345!+++
 
     - Under **Inbound port rules**, choose **Allow selected ports**, and
-    then select **RDP (3389)** from the dropdown list.
+      then select **RDP (3389)** from the dropdown list.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image4.png)
+    ![](./media/image5.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image5.png)
+    ![](./media/image6.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image6.png)
+    ![](./media/image7.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image7.png)
+    ![](./media/image8.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image8.png)
+    ![](./media/image9.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image9.png)
+    ![](./media/image10.png)
 
-7.  Keep default disk type values and click **Next: Networking**
+6.  Keep default disk type values and click **Next: Networking**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image10.png)
+    ![](./media/image11.png)
 
-8.  On **Management** tab:
+7.  On **Management** tab:
 
-    - Enable system assigned management identity
+    - Enable **system assigned managed identity**
 
-    - Enable periodic assessment
+    - Enable **periodic assessment**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image11.png)
-    
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image12.png)
+    ![](./media/image12.png)
 
-9.  Navigate to the **SQL Server settings** tab.
+    ![](./media/image13.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image13.png)
+8.  Navigate to the **SQL Server settings** tab.
 
-10.  On SQL server setting page, select below values and then click on
+    ![](./media/image14.png)
+
+9.  On SQL server settings page, select below values and then click on
     **Review + create.**
 
     - **SQL connectivity**: Public(internet)
 
     - **SQL authentication**: Enable
 
-   ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image14.png)
+    - Username: +++sqlvmuser+++
 
-11.  Once the validation is passed, click on **Create**.
+    - Password: +++AZvmsql12345!+++
 
-![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image15.png)
+    ![](./media/image15.png)
 
-12. Wait for the deployment to complete.
+10. Once the validation is passed, click on **Create**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image16.png)
+    ![](./media/image16.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image17.png)
+11. Wait for the deployment to complete.
 
-13. Copy the **Public IP address** to connect from SSMS in next task.
+    ![](./media/image17.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image18.png)
+    ![](./media/image18.png)
+
+12. Copy the **Public IP address** to connect from SSMS in next task.
+
+    ![](./media/image19.png)
+
+13. Under **Networking** on the left panel, select **Network Settings**,
+    then **+ Create port rule**, and then select **inbound port rule**.
+
+    ![](./media/image20.png)
+
+14. Under **Service**, select **MS SQL**. Ensure priority is **310** and
+    name the rule +++SQL-1433+++. Select **Add**.
+
+    ![](./media/image21.png)
+
+    ![](./media/image22.png)
+
+    ![](./media/image23.png)
 
 ## Exercise 2: Create Azure OpenAI resource and deploy embedding models
 
 1.  Switch back to Azure and search for +++Azure OpenAI+++ and select it.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image19.png)
+    ![](./media/image24.png)
 
-2.  Click on **Create** and then select **Azure OpenAI** from the dropdown.
+2.  Click on **Create** and then select **Azure OpenAI** from the
+    dropdown.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image20.png)
+    ![](./media/image25.png)
 
 3.  Enter the values below and click **Next**.
 
-    Subscription : **@lab.CloudSubscription.Name**
+    - Subscription: **@lab.CloudSubscription.Name**
 
-    Resource Group – **@lab.CloudResourceGroup(ZAVA-Connect-RG).Name**
+    - Resource Group: **ZAVA-Connect-RG**
 
-    Region – **East US**
+    - Region: **East US**
 
-    Name : +++azsqlaoai@lab.LabInstance.Id+++
+    - Name: +++azsqlaoai@lab.LabInstance.Id+++
 
-    Pricing tier – Select **Standard S0**
+    - Pricing tier: Select **Standard S0**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image21.png)
+    ![](./media/image26.png)
 
-4.  Keep the default value and click Next.
+4.  Keep the default value and click **Next**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image22.png)
+    ![](./media/image27.png)
 
-5.  Keep default tag and click Next.
+5.  Keep default tag and click **Next**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image23.png)
+    ![](./media/image28.png)
 
 6.  Review the details and click **Create**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image24.png)
+    ![](./media/image29.png)
 
 7.  Wait for the deployment successful and click on **Go to resource.**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image25.png)
+    ![](./media/image30.png)
 
-8.  Expand **Resource management** and select **keys and endpoints** from left
-    navigation menu and copy **endpoint and key** value to a notepad to
-    use in next tasks.
+8.  Click on **Overview** and select **Go to Foundry portal**
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image26.png)
+    ![](./media/image32.png)
 
-9.  Click on **Overview** and select **Go to Foundry portal**
+9.  Navigate to **Models** section from the left menu.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image27.png)
+    ![](./media/image33.png)
 
-10. Click on **Deployments** under Shared resource from left navigation
-    menu. Select **Deploy model-\> Deploy base model.**
+10. Expand the **Deploy** dropdown and choose **Deploy a base model**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image28.png)
+    ![](./media/image34.png)
 
 11. Search for +++text-embedding+++, select **text-embedding-ada-002**
-    model and click **Confirm**.
+    model.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image79.png)
+    ![](./media/image35.png)
 
-12. Keep the default values and click **Customize**.
+12. **Deploy** the model with the **Custom settings**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image80.png)
+    ![](./media/image36.png)
 
-13. Set Tokens per Minute Rate limit to max and click **Deploy**.
+13. Set **Token per Minute Rate Limit** to **max** and click **Deploy**.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image81.png)
+    ![](./media/image37.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image82.png)
+14. Observe that the model deployment is **succeeded**.
 
-## Exercise 3: Create Storage account and Store the file
+    >[!Note] Copy the **Endpoint** and **Key** from the deployment **Details** page to Notepad. You will use them in Exercise 5.
 
-1.  In the Azure portal, search for and Select +++Storage Accounts+++, and
+    ![](./media/image38.png)
+
+## Exercise 3: Create Storage Account and Store the file
+
+1.  In the Azure portal, search for and select +++Storage Accounts+++, and
     create a new **Storage Account** by entering the following:
 
     - **Name**: +++sa@lab.LabInstance.Id+++
 
-    - **Subscription:** @lab.CloudSubscription.Name
+    - **Subscription**: **@lab.CloudSubscription.Name**
 
-    - **Resource Group**: @lab.CloudResourceGroup(ZAVA-Connect-RG).Name
+    - **Resource Group**: **ZAVA-Connect-RG**
 
-    - **Region:** @lab.CloudResourceGroup(ZAVA-Connect-RG).Location
+    - **Region**: **Canada Central**
 
-    - **Preferred storage account type**: Azure Blob Storage or Azure Data
-    Lake Storage Gen2
+    - **Primary Service**: **Azure Blob Storage or Azure Data Lake Storage**
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image33.png)
+    ![](./media/image39.png)
 
-2.  Click on **Review + Create**, then select **create** once more.
+2.  Click on **Review + Create**, then select **Create** once more.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image34.png)
+    ![](./media/image40.png)
 
-3.  Wait for the deployment successful and select on **Go to resource**.
+3.  Wait for the deployment successful and select **Go to resource**.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image35.png)
+    ![](./media/image41.png)
 
-4.  Expand **Data storage from the left menu** and
-    select **Containers**.
+4.  Expand **Data storage** from the left menu and select
+    **Containers**.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image36.png)
+    ![](./media/image42.png)
 
 5.  Select **Add Container**.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image37.png)
+    ![](./media/image43.png)
 
 6.  Enter container name as +++public+++ and click on **Create**.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image38.png)
+    ![](./media/image44.png)
 
 7.  Select your **public** container.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image39.png)
+    ![](./media/image45.png)
 
 8.  Click on **Upload**.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image40.png)
+    ![](./media/image46.png)
 
-9.  Browse for files, and navigate to C:\LabFiles folder select
-    the **clinical_reports.csv** file. Click on **Upload**.
+9.  Browse for files, and navigate to **C:\\LabFiles** folder, select the
+    **clinical_reports.csv** file. Click on **Upload**.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image41.png)
+    ![](./media/image47.png)
 
-10. Expand **Settings**, and select **Share acess tokens**.
+10. Expand **Settings**, and select **Shared access tokens**.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image42.png)
+    ![](./media/image48.png)
 
 11. Select **Generate SAS token and URL**, and copy the **Blob SAS
     token** to a notepad to use later in the lab.
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image43.png)
+    ![](./media/image49.png)
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image44.png)
+    ![](./media/image50.png)
 
-## Exercise 4: Connect SQL Server 2025 via SSMS 
+## Exercise 4: Connect SQL Server 2025 via SSMS
 
-1.  Double-click on the SSMS on the taskbar, or you can search for SSMS to open it.
+1.  Double-click on the SSMS on the taskbar, or you can search for SSMS
+    to open it.
 
-2. Enter the details below and click **Continue**.
+2.  Enter the details below and click **Continue**.
 
-    - Server name: **Azure VM public IP address that you copied earlier,1433 (e.g., 8.234.343.54,1433)**
+    - Server name: **Azure VM public IP address that you copied
+      earlier**
 
-    - Authentication : **SQL Server Authentication**
+    - Authentication: **SQL Server Authentication**
 
-	Enter your credentials from the previous task:
     - Username: +++sqlvmuser+++
-    - Password: +++AZvmsql12345+++
+
+    - Password: +++AZvmsql12345!+++
 
     - Select **Trust Server certificate** checkbox
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image50.png)
+    ![](./media/image51.png)
 
 ## Exercise 5: Enable SQL Server 2025 AI Capabilities
 
->[Note] For each query below, please select **new query** in the tool bar.
+>[!Note] For each query below, please select **New Query** in the tool bar.
 
-1.  In **SSMS → New Query** → run the below query:
+1.  In **SSMS** → **New Query** → run the below query:
 
     ```
     CREATE DATABASE ContosoClinicalReports;
@@ -326,8 +328,7 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image51.png)
+    ![](./media/image52.png)
 
 2.  Run below query to enable outbound REST.
 
@@ -340,21 +341,21 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image52.png)
+    ![](./media/image53.png)
 
 3.  Run below query to **enable preview features in database.** This
-    enables VECTOR type , VECTOR INDEX , AI_GENERATE_EMBEDDINGS and
+    enables VECTOR type, VECTOR INDEX, AI_GENERATE_EMBEDDINGS and
     VECTOR_SEARCH
 
     ```
     USE ContosoClinicalReports;
     GO
-    ALTER DATABASE SCOPED CONFIGURATION  
+    ALTER DATABASE SCOPED CONFIGURATION
     SET PREVIEW_FEATURES = ON;
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image53.png)
+    ![](./media/image54.png)
 
 4.  Run below query to create ClinicalReports table
 
@@ -372,68 +373,72 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image54.png)
+    ![](./media/image55.png)
 
 5.  Run below query to **Create Master Key.**
 
-    **Note: If you have used different password then replace the password in
-    the query below.**
+    >[!Note] If you have used different password then replace the password in the query below.
 
     ```
     USE ContosoClinicalReports;
     GO
     IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE name = '##MS_DatabaseMasterKey##')
     BEGIN
-        CREATE MASTER KEY ENCRYPTION BY PASSWORD = 'AZvmsql12345';
+        CREATE MASTER KEY ENCRYPTION BY PASSWORD = 'AZvmsql12345!';
     END
-    GO 
+    GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image55.png)
+    ![](./media/image56.png)
 
 6.  Run below query to create Database Scoped Credential.
 
-    >[!Note] Replace CREDENTIAL value with OpenAI Endpoint and SECRET value
-    with OpenAI Key in the below query.
+    >[!Note] Replace all three `<Endpoint>` placeholders with the **Endpoint** from the deployment Details page that you copied in Exercise 2, and add a `/` at the end (for example, `https://user1-12345678-1234-resource.services.ai.azure.com/`). Replace `<Key>` with the **Key** from the same page.
 
     ```
-    CREATE DATABASE SCOPED CREDENTIAL [Paste OpenAI Endpoint] 
-    WITH 
-       IDENTITY = 'HTTPEndpointHeaders', 
-       SECRET   = '{"api-key":"Paste OpenAI Key"}' 
-    GO 
+    USE ContosoClinicalReports;
+    GO
+    IF EXISTS (SELECT 1 FROM sys.database_scoped_credentials WHERE name = '<Endpoint>')
+        DROP DATABASE SCOPED CREDENTIAL [<Endpoint>];
+    GO
+    CREATE DATABASE SCOPED CREDENTIAL [<Endpoint>]
+    WITH
+        IDENTITY = 'HTTPEndpointHeaders',
+        SECRET   = '{"api-key":"<Key>"}';
+    GO
     ```
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image56.png)
+    ![](./media/image57.png)
 
 7.  Run below query to create External Model.
 
-    >[!Note] Replace Location with text-embedding URL from Microsoft Foundry
-    Portal and Credential value with OpenAI Endpoint.
+    >[!Note] Replace both `<Endpoint>` placeholders with the same value you used in the previous step, including the trailing `/`. The deployment name `text-embedding-ada-002` must match the name of the model you deployed in Exercise 2.
 
     ```
-    CREATE EXTERNAL MODEL ClinicalEmbeddingModel 
-    WITH ( 
-        -- Full embeddings endpoint URL: host + deployment + path + api-version 
-        LOCATION   = 'https://azsqlaoai0216.openai.azure.com/openai/deployments/embeddings/embeddings?api-version=2024-02-15-preview', 
-        API_FORMAT = 'Azure OpenAI', 
-        MODEL_TYPE = EMBEDDINGS, 
-        MODEL      = 'text-embedding-ada-002', 
-        -- Reference the credential we created above (named by host URL) 
-        CREDENTIAL = [Paste OpenAI Endpoint], 
-        PARAMETERS = '{ "sql_rest_options": { "retry_count": 10 } }'  
-    ); 
-    GO 
+    USE ContosoClinicalReports;
+    GO
+    IF EXISTS (SELECT 1 FROM sys.external_models WHERE name = 'ClinicalEmbeddingModel')
+        DROP EXTERNAL MODEL ClinicalEmbeddingModel;
+    GO
+    CREATE EXTERNAL MODEL ClinicalEmbeddingModel
+    WITH (
+        LOCATION   = '<Endpoint>openai/deployments/text-embedding-ada-002/embeddings?api-version=2023-05-15',
+        API_FORMAT = 'Azure OpenAI',
+        MODEL_TYPE = EMBEDDINGS,
+        MODEL      = 'text-embedding-ada-002',
+        CREDENTIAL = [<Endpoint>],
+        PARAMETERS = '{"sql_rest_options":{"retry_count":10}}'
+    );
+    GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image57.png)
+    ![](./media/image58.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image58.png)
+    >[!Note] If the embedding test in Exercise 6 returns a **404** error, check that the Endpoint was copied from the deployment **Details** page and that the deployment name is **text-embedding-ada-002**. A **401** error means the key is incorrect. Correct the value and run steps 6 and 7 again; both queries can be safely re-run.
 
 8.  Run below query to create Credential for Blob Storage.
 
-	>[!Note] Replace the SECRET value with Storage account SAS token.
+    >[!Note] Replace the SECRET value with Storage account SAS token.
 
     ```
     -- Create a credential for Blob storage
@@ -443,12 +448,11 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image59.png)
+    ![](./media/image59.png)
 
 9.  Run below query to create the external data source credential.
 
-	>[!Note] Replace the Location value with your storage account name.
+    >[!Note] Replace the Location value with your storage account name.
 
     ```
     -- Now create the external data source using that credential
@@ -461,10 +465,9 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image60.png)
+    ![](./media/image60.png)
 
-10.  Run below query to bulk insert:
+10. Run below query to bulk insert:
 
     ```
     TRUNCATE TABLE dbo.ClinicalReports;
@@ -485,15 +488,15 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image61.png)
+    ![](./media/image61.png)
 
-11.  Run below query to verify the table data:
+11. Run below query to verify the table data:
 
     ```
     SELECT COUNT(*) FROM dbo.ClinicalReports;
     ```
 
-![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image62.png)
+    ![](./media/image62.png)
 
 ## Exercise 6: Azure OpenAI Integration (SQL Server 2025 Pattern)
 
@@ -502,13 +505,13 @@ By the end of this lab, participants will be able to:
     ```
     SELECT AI_GENERATE_EMBEDDINGS
     (
-    N'Patient with fever and cough' 
+    N'Patient with fever and cough'
     USE MODEL ClinicalEmbeddingModel
     ) AS Emb;
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image63.png)
+    ![](./media/image63.png)
 
 ## Exercise 7: Create Embeddings Table
 
@@ -526,7 +529,7 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image64.png)
+    ![](./media/image64.png)
 
 2.  Run below query
 
@@ -538,12 +541,9 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image65.png)
+    ![](./media/image65.png)
 
-    >[!Note] As the number of rows are too much, session can be interrupted
-    sometimes. In this case, you can load the embeddings in two batches.
-    First load 100 rows and then again 100 rows with the help of below
-    query: (Run the below query twice to load 200 records)
+    >[!Note] As the number of rows are too much, session can be interrupted sometimes. In this case, you can load the embeddings in two batches. First load 100 rows and then again 100 rows with the help of below query: (Run the below query twice to load 200 records)
 
     ```
     INSERT INTO dbo.ReportEmbeddings (ReportID, Embedding)
@@ -553,15 +553,14 @@ By the end of this lab, participants will be able to:
     WHERE ReportID NOT IN (SELECT ReportID FROM dbo.ReportEmbeddings);
     ```
 
-	You can check how many rows are processed:
+    You can check how many rows are processed:
 
     ```
     SELECT COUNT(*) AS ProcessedReports
     FROM dbo.ReportEmbeddings;
     ```
 
-    ![A screenshot of a computer Description automatically
-    generated](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image66.png)
+    ![](./media/image66.png)
 
 ## Exercise 8: Create Vector Index (DiskANN) and Exact vs ANN Search
 
@@ -574,7 +573,7 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image67.png)
+    ![](./media/image67.png)
 
 2.  Run below query for exact search
 
@@ -593,7 +592,7 @@ By the end of this lab, participants will be able to:
     ORDER BY Distance ASC;
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image68.png)
+    ![](./media/image68.png)
 
 3.  Run the query to ANN Search (DiskANN)
 
@@ -632,9 +631,9 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image69.png)
+    ![](./media/image69.png)
 
-4.  Run below query Measure Recall (Exact vs ANN)
+4.  Run below query to measure recall (Exact vs ANN)
 
     ```
     CREATE OR ALTER PROCEDURE dbo.MeasureRecall
@@ -666,7 +665,7 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image70.png)
+    ![](./media/image70.png)
 
 ## Exercise 9: Apply Masking + RBAC
 
@@ -682,35 +681,42 @@ By the end of this lab, participants will be able to:
     GO
     ```
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image71.png)
+    ![](./media/image71.png)
 
-## Exercise 10: Build the Core Search Stored Procedure with SSMS Copilot 
+## Exercise 10: Build the Core Search Stored Procedure with SSMS Copilot
 
 **Goal**: Create the semantic search logic — use free SSMS Copilot to
 speed up coding.
 
-1.  In SSMS → Tools → Options → Copilot → Sign in with your GitHub
+1.  In SSMS → **Tools** → **Options** → **Copilot** → Sign in with your GitHub
     account.
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image72.png)
+    ![](./media/image72.png)
 
 2.  New query window → open Copilot chat pane or type /copilot
 
-3.  Change the chat model to **gpt-5.4 mini** and Ask Copilot:
+3.  Change the chat model to **Claude Haiku 4.5** (or any other available
+    model) and ask Copilot:
 
-    +++Generate stored procedure for semantic search on clinical reports
-      using vector embeddings and Azure OpenAI+++
+    +++Create a stored procedure dbo.SearchClinicalReports with a parameter @SearchText NVARCHAR(MAX). Store AI_GENERATE_EMBEDDINGS(@SearchText USE MODEL ClinicalEmbeddingModel) in a VECTOR(1536) variable. Then join dbo.ReportEmbeddings to dbo.ClinicalReports on ReportID and return the TOP 5 rows with ReportID, Department, Diagnosis, PatientMRN, LEFT(ReportText, 250) AS ReportPreview and VECTOR_DISTANCE('cosine', the query vector, Embedding) AS CosineDistance, ordered by CosineDistance ascending. Use VECTOR_DISTANCE only, not VECTOR_SEARCH.+++
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image73.png)
+    ![](./media/image73.png)
 
-4.  Open a new query and click **Apply** on the Copilot response, and then run
-    the query
+4.  Open a new query and click **Apply** on the Copilot response, and
+    then run the query
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image74.png)
+    ![](./media/image74.png)
 
-    ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image75.png)
+    ![](./media/image75.png)
 
+## Conclusion
 
-## Conclusion:
-
-By completing this lab, participants have successfully provisioned infrastructure, enabled SQL Server 2025 AI features, generated vector embeddings using Azure OpenAI, implemented semantic search with DiskANN indexing, and secured sensitive patient data using masking and role-based access control. They also exposed the search functionality as a secure REST API for hospital applications. Overall, learners gained practical experience in building an end-to-end AI-powered, privacy-compliant clinical search system that combines database intelligence, cloud AI services, and secure API development into one integrated solution.
+By completing this lab, participants provisioned SQL Server 2025 on an
+Azure VM, loaded clinical reports from Azure Blob Storage, and connected
+the database to an embedding model in Microsoft Foundry to generate
+vector embeddings. They implemented semantic search with exact and
+DiskANN-based approximate search, protected patient identifiers with
+dynamic data masking and role-based access control, and used SSMS
+Copilot to build a reusable semantic search stored procedure. Together,
+these steps show how SQL Server 2025 brings AI-powered, privacy-aware
+search directly into the database.
