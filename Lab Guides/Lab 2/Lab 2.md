@@ -297,7 +297,7 @@ By completing this lab, you will be able to:
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image109.png)
 
-14. **Deploy** with custom settings and lower the *Tokens per Minute Rate Limit* to 1000.
+14. **Deploy** with custom settings, edit the **Name** to `text-embedding-ada-002-lab2` and lower the *Tokens per Minute Rate Limit* to 1000.
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%202/media/image110.png)
 
