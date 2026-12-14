@@ -234,7 +234,7 @@ VS Code.
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%201/media/image73.png)
 
-13. Leave all default values and select **Deploy**.
+13. Select **Deploy** and then **Custom Settings**. Drop *Tokens Per Minute Rate Limit* to the lowest value, 1000.
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%201/media/image76.png)
 
