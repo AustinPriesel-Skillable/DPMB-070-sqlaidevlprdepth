@@ -214,7 +214,7 @@ By the end of this lab, participants will be able to:
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image80.png)
 
-13. Set Tokens per Minute Rate limit to max and click **Deploy**.
+13. Set Tokens per Minute Rate limit to the **minimum** and click **Deploy**.
 
     ![](https://raw.githubusercontent.com/technofocus-pte/sqlaidevlprdepth/refs/heads/main/Lab%20Guides/Lab%203/media/image81.png)
 
